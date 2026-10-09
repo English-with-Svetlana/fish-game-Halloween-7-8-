@@ -3,17 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>Fish Word Game - Halloween</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+#game-stage { position: absolute; width: 1280px; height: 720px; transform-origin: top left; background: transparent; overflow: hidden; }
 #game-container { width: 100%; height: 100%; position: relative; overflow: hidden; background: transparent; }
-.fish { width: 180px; height: 120px; position: absolute; cursor: pointer; transition: transform 0.1s; z-index: 1; }
+.fish { width: 180px; height: 120px; position: absolute; cursor: pointer; transition: transform 0.1s; z-index: 1; object-fit: contain; }
 .fish:hover { transform: scale(1.1); }
-.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); z-index: 1000; justify-content: center; align-items: center; }
+.modal-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); z-index: 1000; justify-content: center; align-items: center; }
 .modal-overlay.active { display: flex; }
 
 .modal-box { 
@@ -77,6 +75,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
   color: #2c3e50; 
   font-family: Georgia, serif; 
 }
+.word-input:disabled { opacity: 1; -webkit-text-fill-color: #2c3e50; }
 .word-input.success { background: rgba(46, 204, 113, 0.7); border-color: #27ae60; }
 .word-input.error { background: rgba(231, 76, 60, 0.7); border-color: #c0392b; }
 
@@ -122,75 +121,113 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
   line-height: 1.5;
 }
 @keyframes finalPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } }
-.firework { position: fixed; pointer-events: none; z-index: 2000; }
+.firework { position: absolute; pointer-events: none; z-index: 2000; }
 .firework-particle { position: absolute; width: 6px; height: 6px; border-radius: 50%; animation: fireworkBurst 1s ease-out forwards; }
 @keyframes fireworkBurst { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+.loading-feedback { font: 16px Georgia, serif; color: #2c3e50; text-align: center; }
+.loading-feedback button { font: inherit; color: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
+<div id="game-stage">
 <div id="game-container"></div>
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal-box" id="modal-box">
-    <img src="https://i.ibb.co/C372spnj/image.png" class="frame-image" alt="frame">
+    <img src="assets/frame.69d485ae6155.webp" class="frame-image" width="640" height="320" alt="frame">
     <div class="content-area" id="content-area">
       <div class="letter-container" id="letter-container"></div>
       <div class="word-input-wrapper">
         <input type="text" class="word-input" id="word-input" autocomplete="off">
       </div>
     </div>
-    <img src="https://i.ibb.co/8gDS5Xdv/image.png" class="check-btn" id="check-btn" alt="Check">
+    <img src="assets/check.e057560e0387.webp" class="check-btn" id="check-btn" width="640" height="640" alt="Check">
   </div>
 </div>
+</div>
 <script>
-if (window.__fishGameStarted) {
-  if (window.__fishAnimFrame) cancelAnimationFrame(window.__fishAnimFrame);
-  document.getElementById("game-container").innerHTML = "";
-  fishElements = [];
+// Native Genially stage: scale all artwork, UI and movement together.
+const STAGE_WIDTH = 1280;
+const STAGE_HEIGHT = 720;
+const stage = document.getElementById("game-stage");
+function resizeStage() {
+  const scale = Math.min(window.innerWidth / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT);
+  stage.style.transform = `scale(${scale})`;
+  stage.style.left = (window.innerWidth - STAGE_WIDTH * scale) / 2 + "px";
+  stage.style.top = (window.innerHeight - STAGE_HEIGHT * scale) / 2 + "px";
 }
-window.__fishGameStarted = true;
-
-// Предзагрузка всех картинок
-function preloadImages() {
-  const images = Object.values(wordImages);
-  let loaded = 0;
-  
-  images.forEach(src => {
-    const img = new Image();
-    img.onload = () => {
-      loaded++;
-      if (loaded === images.length) {
-        console.log('Все картинки загружены');
-      }
-    };
-    img.src = src;
-  });
-}
+window.addEventListener("resize", resizeStage);
+resizeStage();
 
 const words = ["amulet", "ancient man", "ghost", "knight", "gangster", "witch", "be invisible", "make a potion", "commit a crime", "keep power", "hunt animals", "protect the kingdom"];
 
 const wordImages = {
-  "amulet": "https://i.ibb.co/JRK1f2y7/1.png",
-  "ancient man": "https://i.ibb.co/fVQMwbKy/11.png",
-  "ghost": "https://i.ibb.co/F4shRq6y/2.png",
-  "knight": "https://i.ibb.co/wNrzqfX6/3.png",
-  "gangster": "https://i.ibb.co/WjtjVYk/4.png",
-  "witch": "https://i.ibb.co/WN6tVFD8/5.png",
-  "be invisible": "https://i.ibb.co/XfX5M0nm/6.png",
-  "make a potion": "https://i.ibb.co/SXWHYZ1c/7.png",
-  "commit a crime": "https://i.ibb.co/wrR2XQQT/8.png",
-  "keep power": "https://i.ibb.co/S4YFK9LQ/9.png",
-  "hunt animals": "https://i.ibb.co/MdNkkvt/10.png",
-  "protect the kingdom": "https://i.ibb.co/67gdnjxG/12.png"
+  "amulet": "assets/puzzle-01.627c871a22d0.webp",
+  "ancient man": "assets/puzzle-02.d0404284859c.webp",
+  "ghost": "assets/puzzle-03.8c502d6a8d80.webp",
+  "knight": "assets/puzzle-04.0f3f290c81b2.webp",
+  "gangster": "assets/puzzle-05.9056522dd41a.webp",
+  "witch": "assets/puzzle-06.0e4d791e1328.webp",
+  "be invisible": "assets/puzzle-07.53ab4b0caa98.webp",
+  "make a potion": "assets/puzzle-08.030553a0046f.webp",
+  "commit a crime": "assets/puzzle-09.f67f721f1981.webp",
+  "keep power": "assets/puzzle-10.4316b5d02586.webp",
+  "hunt animals": "assets/puzzle-11.2d31d122ac4b.webp",
+  "protect the kingdom": "assets/puzzle-12.a0722d3ffd9a.webp"
 };
 
-// Вызови предзагрузку ПОСЛЕ определения картинок
+// Each asset has its own load/decode promise. A slow puzzle never blocks other fish.
+const imageStates = new Map();
+function loadImage(src, retry = false) {
+  let state = imageStates.get(src);
+  if (!state) {
+    state = { status: "idle", image: null, promise: null, attempts: 0 };
+    imageStates.set(src, state);
+  }
+  if (state.status === "ready" || state.status === "loading") return state.promise;
+  if (state.status === "error" && !retry) return state.promise;
+  state.status = "loading";
+  const image = new Image();
+  image.alt = "Word puzzle";
+  image.decoding = "async";
+  const attempt = ++state.attempts;
+  state.promise = new Promise((resolve, reject) => {
+    let settled = false;
+    const timeout = setTimeout(() => finish(new Error("Image loading timed out")), 15000);
+    function finish(error) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      image.onload = image.onerror = null;
+      if (error) { state.status = "error"; reject(error); }
+      else { state.status = "ready"; state.image = image; resolve(image); }
+    }
+    image.onerror = () => finish(new Error("Image could not be loaded"));
+    image.onload = async () => {
+      try {
+        await image.decode();
+        if (!image.naturalWidth) throw new Error("Empty image");
+        finish();
+      } catch (error) { finish(error); }
+    };
+    // Retry bypasses a cached failed response; fingerprinted normal URLs stay cacheable.
+    image.src = retry ? `${src}?retry=${attempt}-${Date.now()}` : src;
+  });
+  return state.promise;
+}
+function preloadImages() {
+  Object.values(wordImages).forEach(src => { loadImage(src).catch(() => {}); });
+}
 preloadImages();
 
 let audioCtx = null;
+let soundOutput = null;
 
 function initAudio() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    soundOutput = audioCtx.createGain();
+    soundOutput.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    soundOutput.connect(audioCtx.destination);
   }
   if (audioCtx.state === 'suspended') {
     audioCtx.resume();
@@ -202,7 +239,7 @@ function playBubbleSound() {
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(soundOutput);
   osc.type = "sine";
   osc.frequency.setValueAtTime(400, audioCtx.currentTime);
   osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
@@ -217,7 +254,7 @@ function playClickSound() {
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(soundOutput);
   osc.frequency.setValueAtTime(800, audioCtx.currentTime);
   osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.1);
   gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
@@ -233,7 +270,7 @@ function playCorrectSound() {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(soundOutput);
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.1);
     gain.gain.setValueAtTime(0.08, audioCtx.currentTime + i * 0.1);
@@ -248,7 +285,7 @@ function playWrongSound() {
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(soundOutput);
   osc.type = "sawtooth";
   osc.frequency.setValueAtTime(200, audioCtx.currentTime);
   osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
@@ -265,7 +302,7 @@ function playVictorySound() {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(soundOutput);
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.15);
     gain.gain.setValueAtTime(0.06, audioCtx.currentTime + i * 0.15);
@@ -295,7 +332,7 @@ function createFirework(x, y, count = 20) {
     p.style.top = "0px";
     fw.appendChild(p);
   }
-  document.body.appendChild(fw);
+  stage.appendChild(fw);
   setTimeout(() => fw.remove(), 1000);
 }
 
@@ -306,6 +343,26 @@ let attempts = 0;
 let currentWord = "";
 let isModalOpen = false;
 let gameFinished = false;
+let puzzleReady = false;
+let processingResult = false;
+let puzzleGeneration = 0;
+const puzzleTimers = new Set();
+function laterInPuzzle(callback, delay) {
+  const generation = puzzleGeneration;
+  const id = setTimeout(() => {
+    puzzleTimers.delete(id);
+    if (generation === puzzleGeneration && isModalOpen) callback();
+  }, delay);
+  puzzleTimers.add(id);
+}
+function clearPuzzleTimers() {
+  puzzleTimers.forEach(clearTimeout);
+  puzzleTimers.clear();
+}
+function setSubmissionEnabled(enabled) {
+  document.getElementById("word-input").disabled = !enabled;
+  document.getElementById("check-btn").setAttribute("aria-disabled", String(!enabled));
+}
 const container = document.getElementById("game-container");
 
 const FISH_WIDTH = 180;
@@ -314,11 +371,16 @@ const FISH_HEIGHT = 120;
 function createFish() {
   for (let i = 0; i < 12; i++) {
     const fish = document.createElement("img");
-    fish.src = "https://i.ibb.co/LdPkRr0s/image.png";
+    fish.src = "assets/fish.284deed43bb1.webp";
     fish.className = "fish";
+    fish.alt = "Fish";
+    fish.decoding = "async";
+    loadImage(fish.src).then(image => { fish.src = image.src; }).catch(() => {
+      if (!isModalOpen && !gameFinished) recoverArtwork();
+    });
     fish.dataset.index = i;
-    const maxX = window.innerWidth - FISH_WIDTH;
-    const maxY = window.innerHeight - FISH_HEIGHT;
+    const maxX = STAGE_WIDTH - FISH_WIDTH;
+    const maxY = STAGE_HEIGHT - FISH_HEIGHT;
     let x = Math.random() * maxX;
     let y = Math.random() * maxY;
     fish.style.left = x + "px";
@@ -337,9 +399,13 @@ function createFish() {
       const idx = parseInt(this.dataset.index);
       currentFishIndex = idx;
       attempts = 0;
+      puzzleGeneration++;
+      clearPuzzleTimers();
+      puzzleReady = false;
+      processingResult = false;
       isModalOpen = true;
       playBubbleSound();
-      setTimeout(() => showModal(idx), 100);
+      laterInPuzzle(() => showModal(idx), 100);
     });
     
     container.appendChild(fish);
@@ -348,8 +414,8 @@ function createFish() {
 }
 
 function animateFish() {
-  const maxX = window.innerWidth - FISH_WIDTH;
-  const maxY = window.innerHeight - FISH_HEIGHT;
+  const maxX = STAGE_WIDTH - FISH_WIDTH;
+  const maxY = STAGE_HEIGHT - FISH_HEIGHT;
   fishElements.forEach(fish => {
     if (fish.style.display === "none") return;
     let x = parseFloat(fish.dataset.x);
@@ -384,27 +450,98 @@ function animateFish() {
 function showModal(index) {
   currentWord = words[index];
   const overlay = document.getElementById("modal-overlay");
-  const letterContainer = document.getElementById("letter-container");
   const wordInput = document.getElementById("word-input");
-  const checkBtn = document.getElementById("check-btn");
-  
-  letterContainer.innerHTML = "";
   wordInput.value = "";
   wordInput.classList.remove("success", "error");
   wordInput.style.display = "block";
-  checkBtn.style.display = "block";
-  
-  const wordImg = document.createElement("img");
-  wordImg.className = "word-image";
-  wordImg.src = wordImages[currentWord];
-  wordImg.alt = currentWord;
-  letterContainer.appendChild(wordImg);
-  
+  document.getElementById("check-btn").style.display = "block";
+  document.querySelectorAll(".correct-word").forEach(element => element.remove());
   overlay.classList.add("active");
-  setTimeout(() => wordInput.focus(), 100);
+  displayPuzzle();
+}
+
+function artworkElements() {
+  return Array.from(document.querySelectorAll(".frame-image, .check-btn, .fish"));
+}
+async function loadArtwork(retry = false) {
+  await Promise.all(artworkElements().map(async element => {
+    const image = await loadImage(element.dataset.asset, retry);
+    element.src = image.src;
+  }));
+}
+function showLoading(container) {
+  const loading = document.createElement("span");
+  loading.className = "loading-feedback";
+  loading.setAttribute("role", "status");
+  loading.textContent = "Loading…";
+  container.replaceChildren(loading);
+}
+function showLoadError(container, retry) {
+  const feedback = document.createElement("span");
+  feedback.className = "loading-feedback";
+  feedback.setAttribute("role", "alert");
+  feedback.textContent = "Image unavailable. ";
+  const retryButton = document.createElement("button");
+  retryButton.type = "button";
+  retryButton.textContent = "Retry";
+  retryButton.addEventListener("click", retry);
+  feedback.appendChild(retryButton);
+  container.replaceChildren(feedback);
+}
+// If the shared fish artwork fails, expose Retry even when no fish can be clicked.
+async function recoverArtwork(retry = false) {
+  if (!retry) {
+    isModalOpen = true;
+    puzzleGeneration++;
+    document.getElementById("modal-overlay").classList.add("active");
+    document.getElementById("word-input").style.display = "none";
+    document.getElementById("check-btn").style.display = "none";
+  }
+  const generation = puzzleGeneration;
+  const container = document.getElementById("letter-container");
+  showLoading(container);
+  try {
+    await loadArtwork(retry);
+    if (generation !== puzzleGeneration) return;
+    container.replaceChildren();
+    document.getElementById("modal-overlay").classList.remove("active");
+    isModalOpen = false;
+    puzzleGeneration++;
+  } catch (error) {
+    if (generation === puzzleGeneration) showLoadError(container, () => recoverArtwork(true));
+  }
+}
+
+async function displayPuzzle(retry = false) {
+  const generation = puzzleGeneration;
+  const letterContainer = document.getElementById("letter-container");
+  const src = wordImages[currentWord];
+  puzzleReady = false;
+  setSubmissionEnabled(false);
+  letterContainer.replaceChildren();
+  if (imageStates.get(src)?.status !== "ready" ||
+      artworkElements().some(element => imageStates.get(element.dataset.asset)?.status !== "ready")) {
+    showLoading(letterContainer);
+  }
+  try {
+    const [image] = await Promise.all([loadImage(src, retry), loadArtwork(retry)]);
+    if (generation !== puzzleGeneration || !isModalOpen || processingResult) return;
+    image.className = "word-image";
+    image.alt = "Word puzzle";
+    letterContainer.replaceChildren(image);
+    puzzleReady = true;
+    setSubmissionEnabled(true);
+    laterInPuzzle(() => document.getElementById("word-input").focus(), 100);
+  } catch (error) {
+    if (generation !== puzzleGeneration || !isModalOpen) return;
+    showLoadError(letterContainer, () => displayPuzzle(true));
+  }
 }
 
 function checkWord() {
+  if (!isModalOpen || gameFinished || !puzzleReady || processingResult) return;
+  processingResult = true;
+  setSubmissionEnabled(false);
   const wordInput = document.getElementById("word-input");
   const modalBox = document.getElementById("modal-box");
   const userAnswer = wordInput.value.toLowerCase().trim();
@@ -417,15 +554,20 @@ function checkWord() {
     playCorrectSound();
     wordInput.classList.add("success");
     wordInput.classList.remove("error");
-    setTimeout(() => {
+    laterInPuzzle(() => {
       closeModal(true);
     }, 800);
   } else {
     playWrongSound();
     wordInput.classList.add("error");
     wordInput.classList.remove("success");
-    setTimeout(() => {
+    laterInPuzzle(() => {
       wordInput.classList.remove("error");
+      if (attempts < 3) {
+        processingResult = false;
+        setSubmissionEnabled(true);
+        wordInput.focus();
+      }
     }, 500);
     
     if (attempts >= 3) {
@@ -440,7 +582,7 @@ function checkWord() {
       correctWordEl.textContent = currentWord;
       contentArea.appendChild(correctWordEl);
       
-      setTimeout(() => {
+      laterInPuzzle(() => {
         if (contentArea.contains(correctWordEl)) {
           contentArea.removeChild(correctWordEl);
         }
@@ -448,12 +590,17 @@ function checkWord() {
       }, 2500);
     } else {
       wordInput.value = "";
-      setTimeout(() => wordInput.focus(), 100);
+      laterInPuzzle(() => wordInput.focus(), 100);
     }
   }
 }
 
 function closeModal(success) {
+  if (!isModalOpen || currentFishIndex === -1) return;
+  clearPuzzleTimers();
+  puzzleGeneration++;
+  puzzleReady = false;
+  processingResult = false;
   const overlay = document.getElementById("modal-overlay");
   overlay.classList.remove("active");
   isModalOpen = false;
@@ -491,8 +638,8 @@ function showFinalScreen() {
   playVictorySound();
   
   setInterval(() => {
-    const x = Math.random() * window.innerWidth;
-    const y = Math.random() * window.innerHeight;
+    const x = Math.random() * STAGE_WIDTH;
+    const y = Math.random() * STAGE_HEIGHT;
     createFirework(x, y, 25);
   }, 400);
   
@@ -500,13 +647,20 @@ function showFinalScreen() {
 }
 
 document.getElementById("check-btn").addEventListener("click", checkWord);
-document.getElementById("word-input").addEventListener("keypress", function(e) {
+document.getElementById("word-input").addEventListener("keydown", function(e) {
   if (e.key === "Enter") {
-    checkWord();
+    e.preventDefault();
+    if (!e.repeat) checkWord();
   }
 });
 
+// Preload/decode shell artwork too, without holding up puzzle selection.
+document.querySelectorAll(".frame-image, .check-btn").forEach(element => {
+  element.dataset.asset = element.getAttribute("src");
+  loadImage(element.dataset.asset).catch(() => {});
+});
 createFish();
+fishElements.forEach(element => { element.dataset.asset = element.getAttribute("src"); });
 animateFish();
 </script>
 </body>

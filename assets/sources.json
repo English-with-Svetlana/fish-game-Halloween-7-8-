@@ -1,0 +1,62 @@
+{
+  "frame": {
+    "url": "https://i.ibb.co/C372spnj/image.png",
+    "sha256": "cbc10a2ba03802ad42430464d3072da1a0c08b3b28c9433ee92b90c55cf89a2d"
+  },
+  "check": {
+    "url": "https://i.ibb.co/8gDS5Xdv/image.png",
+    "sha256": "832434890492be26b627a0aa55faa1bc7217e976dca6bc09a206aa3223a003ca"
+  },
+  "puzzle-01": {
+    "url": "https://i.ibb.co/JRK1f2y7/1.png",
+    "sha256": "4500bc075d96201b6a413afd519b81ef788eecb05ad57c05555962053ef0086e"
+  },
+  "puzzle-02": {
+    "url": "https://i.ibb.co/fVQMwbKy/11.png",
+    "sha256": "2d0f8fd8759e7ec1b48b4c4e02b953443aefd0b5681d1b05658fb30fccc069bc"
+  },
+  "puzzle-03": {
+    "url": "https://i.ibb.co/F4shRq6y/2.png",
+    "sha256": "50b52180746e4df6dbb17957efa1752a02dbab36858129a0b1e5bdc7ee1ec5fb"
+  },
+  "puzzle-04": {
+    "url": "https://i.ibb.co/wNrzqfX6/3.png",
+    "sha256": "295a5b36054fb120b9d8e57751ac7da863a230c433a3c6c80beb490561f6369c"
+  },
+  "puzzle-05": {
+    "url": "https://i.ibb.co/WjtjVYk/4.png",
+    "sha256": "c49d32b8e74d23afd9d0d1d0d84639b1149df4d4ea518563b5f697173a9de050"
+  },
+  "puzzle-06": {
+    "url": "https://i.ibb.co/WN6tVFD8/5.png",
+    "sha256": "a3268bbbfde2324daca571ce83efb3fbbd26d92e988b64d4aef1a8131585af96"
+  },
+  "puzzle-07": {
+    "url": "https://i.ibb.co/XfX5M0nm/6.png",
+    "sha256": "59cd0dca2b07e4c62831c43bc485c3c3480638ea6a9e384fc7fd6d8e47abaff2"
+  },
+  "puzzle-08": {
+    "url": "https://i.ibb.co/SXWHYZ1c/7.png",
+    "sha256": "ff94049a340e8404be81ab1dab7ec2af83fdbe7006102d7d923743a3ee56a9b0"
+  },
+  "puzzle-09": {
+    "url": "https://i.ibb.co/wrR2XQQT/8.png",
+    "sha256": "9f9bab76cc1c244c43895c7cde57e12a40b07422e121c933ca8dfe82e917c9d2"
+  },
+  "puzzle-10": {
+    "url": "https://i.ibb.co/S4YFK9LQ/9.png",
+    "sha256": "23417995ee87fe4e8f92b11505664d526fe39388a547bc00615b5bd39ebd1c33"
+  },
+  "puzzle-11": {
+    "url": "https://i.ibb.co/MdNkkvt/10.png",
+    "sha256": "a80b9412e05c784aaf7d9a17a5031bf47ea54369d9baa72b9c07dec3c52d31c5"
+  },
+  "puzzle-12": {
+    "url": "https://i.ibb.co/67gdnjxG/12.png",
+    "sha256": "bb5a1debc8c4cb750d3f4b4967f1a1fd3569011c51f0c417afb445089da4b3d1"
+  },
+  "fish": {
+    "url": "https://i.ibb.co/LdPkRr0s/image.png",
+    "sha256": "c95519be19544edef4f1d2bdd8741f043b20cf49de76bb924dd49b04de5bebb5"
+  }
+}
